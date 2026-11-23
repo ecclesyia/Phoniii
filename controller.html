@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Phone Wiimote</title>
+  <style>
+    body { background: #222; color: white; font-family: sans-serif; text-align: center; padding: 20px; }
+    button {
+      width: 85%; padding: 25px; margin: 12px 0; font-size: 22px;
+      border-radius: 15px; border: none; font-weight: bold; cursor: pointer;
+    }
+    #startBtn { background: #34c759; color: white; }
+    #aBtn { background: #007aff; color: white; height: 140px; font-size: 36px; }
+    #recenterBtn { background: #555; color: white; font-size: 16px; padding: 15px; }
+  </style>
+</head>
+<body>
+  <h2>Phone Controller</h2>
+  <button id="startBtn">1. Tap to Enable Motion</button>
+  <button id="aBtn">A</button>
+  <button id="recenterBtn">Recenter Pointer</button>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    let offsetAlpha = null;
+    let offsetBeta = null;
+    let latestAlpha = 0;
+    let latestBeta = 0;
+
+    document.getElementById('startBtn').addEventListener('click', async () => {
+      // iOS 13+ requires explicit permission for motion sensors
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        const permission = await DeviceOrientationEvent.requestPermission();
+        if (permission !== 'granted') return alert('Motion permission denied.');
+      }
+
+      window.addEventListener('deviceorientation', (e) => {
+        if (e.alpha === null || e.beta === null) return;
+        latestAlpha = e.alpha;
+        latestBeta = e.beta;
+
+        // Set initial center point on first reading
+        if (offsetAlpha === null) {
+          offsetAlpha = latestAlpha;
+          offsetBeta = latestBeta;
+        }
+
+        // Calculate relative tilt from center
+        let deltaX = offsetAlpha - latestAlpha;
+        if (deltaX > 180) deltaX -= 360;
+        if (deltaX < -180) deltaX += 360;
+        let deltaY = offsetBeta - latestBeta;
+
+        // Map tilt angles (-35 to +35 degrees) to 0% - 100% screen coordinates
+        const x = 50 + (deltaX * 1.5);
+        const y = 50 + (deltaY * 1.5);
+
+        socket.emit('tilt', { x, y });
+      });
+
+      document.getElementById('startBtn').innerText = 'Motion Active!';
+    });
+
+    document.getElementById('recenterBtn').addEventListener('click', () => {
+      offsetAlpha = latestAlpha;
+      offsetBeta = latestBeta;
+    });
+
+    document.getElementById('aBtn').addEventListener('click', () => {
+      socket.emit('button', 'A');
+    });
+  </script>
+</body>
+</html>
