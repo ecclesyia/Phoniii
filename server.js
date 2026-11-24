@@ -1,10 +1,14 @@
 const express = require('express');
-const http = require('http');
+const https = require('https');
+const selfsigned = require('selfsigned');
 const { Server } = require('socket.io');
 const path = require('path');
 
+// Generating certificate before server
 const app = express();
-const server = http.createServer(app);
+const pems = selfsigned.generate([{ name: 'commonName', value: 'localhost' }], { days: 365});
+const server = https.createServer({ key: pems.private, cert: pems.cert}, app);
+
 const io = new Server(server);
 
 // Serve the PC screen page at "/" and the phone controller at "/controller"
@@ -26,5 +30,5 @@ io.on('connection', (socket) => {
 });
 
 server.listen(3000, () => {
-  console.log('Server running! Open http://localhost:3000 on your PC.');
+  console.log('Server running! Open https://localhost:3000 on your PC.');
 });

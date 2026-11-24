@@ -19,6 +19,7 @@
   <button id="startBtn">1. Tap to Enable Motion</button>
   <button id="aBtn">A</button>
   <button id="recenterBtn">Recenter Pointer</button>
+  <p id="debug">Sensor status: Not started</p>
 
   <script src="/socket.io/socket.io.js"></script>
   <script>
@@ -34,12 +35,16 @@
         const permission = await DeviceOrientationEvent.requestPermission();
         if (permission !== 'granted') return alert('Motion permission denied.');
       }
+      const debug = document.getElementById('debug');
+      debug.innerText = 'Waiting for sensory event...';
 
       window.addEventListener('deviceorientation', (e) => {
+        debug.innerText = 'alpha: ${e.alpha} | beta: ${e.beta} | gamma: ${e.gamma}';
         if (e.alpha === null || e.beta === null) return;
         latestAlpha = e.alpha;
         latestBeta = e.beta;
-
+    
+    document.getElementById('debug').innerText = `A: ${Math.round(latestAlpha)}° | B: ${Math.round(latestBeta)}°`;
         // Set initial center point on first reading
         if (offsetAlpha === null) {
           offsetAlpha = latestAlpha;
