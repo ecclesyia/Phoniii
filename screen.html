@@ -36,7 +36,8 @@
 
     socket.on('buttonPress', (btn) => {
       status.innerText = `Pressed: ${btn}`;
-      cursor.style.background = '#ff3b30';
+      if(btn === 'A') {cursor.style.background = '#ff3b30';}
+      else if(btn === 'B') {cursor.style.background = '#34c759';}
       setTimeout(() => cursor.style.background = '#00d2ff', 150);
     });
   </script>

@@ -12,12 +12,14 @@
     #startBtn { background: #34c759; color: white; }
     #aBtn { background: #007aff; color: white; height: 140px; font-size: 36px; }
     #recenterBtn { background: #555; color: white; font-size: 16px; padding: 15px; }
+    #bBtn {background: red; color: white; height: 140px; font-size: 36px;}
   </style>
 </head>
 <body>
   <h2>Phone Controller</h2>
   <button id="startBtn">1. Tap to Enable Motion</button>
   <button id="aBtn">A</button>
+  <button id="bBtn">B</button>
   <button id="recenterBtn">Recenter Pointer</button>
   <p id="debug">Sensor status: Not started</p>
 
@@ -75,6 +77,10 @@
     document.getElementById('aBtn').addEventListener('click', () => {
       socket.emit('button', 'A');
     });
+
+    document.getElementById('bBtn').addEventListener('click', () => {
+      socket.emit('button', 'B');
+    })
   </script>
 </body>
 </html>
