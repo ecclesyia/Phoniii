@@ -11,13 +11,20 @@
       transform: translate(-50%, -50%); top: 50%; left: 50%;
       transition: transform 0.05s linear, background 0.1s;
     }
+    #target {
+      position: absolute; width: 60px; height: 60px;
+      background: #ffcc00; border-radius: 50%;
+      transition: translate(-50%, -50%);
+    }
   </style>
 </head>
 <body>
   <div id="info">
     <h2>Wii Screen Ready</h2>
     <p id="status">Tilt your phone to move the pointer. Press A to flash!</p>
+    <p id="scoreBoard">Score: 0</p>
   </div>
+  <div id="target"></div>
   <div id="cursor"></div>
 
   <script src="/socket.io/socket.io.js"></script>
@@ -25,6 +32,12 @@
     const socket = io();
     const cursor = document.getElementById('cursor');
     const status = document.getElementById('status');
+    const target = document.getElementById('target');
+    const scoreBoard = document.getElementById('scoreBoard');
+
+    // making a target practice
+    let cursorX = 50; let cursorY = 50;
+    let targetX = 50; let targetY = 50;
 
     socket.on('updateCursor', ({ x, y }) => {
       // Clamp values between 0% and 100% of the screen
@@ -32,6 +45,8 @@
       const top = Math.max(0, Math.min(100, y));
       cursor.style.left = left + '%';
       cursor.style.top = top + '%';
+      cursorX = left;
+      cursorY = top;
     });
 
     socket.on('buttonPress', (btn) => {
@@ -40,6 +55,12 @@
       else if(btn === 'B') {cursor.style.background = '#34c759';}
       setTimeout(() => cursor.style.background = '#00d2ff', 150);
     });
+
+    function moveTarget(){
+      Math.random(0.5);
+      
+    }
+
   </script>
 </body>
 </html>
