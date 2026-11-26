@@ -14,7 +14,7 @@
     #target {
       position: absolute; width: 60px; height: 60px;
       background: #ffcc00; border-radius: 50%;
-      transition: translate(-50%, -50%);
+      transform: translate(-50%, -50%);
     }
   </style>
 </head>
@@ -38,6 +38,7 @@
     // making a target practice
     let cursorX = 50; let cursorY = 50;
     let targetX = 50; let targetY = 50;
+    let score = 0;
 
     socket.on('updateCursor', ({ x, y }) => {
       // Clamp values between 0% and 100% of the screen
@@ -51,15 +52,26 @@
 
     socket.on('buttonPress', (btn) => {
       status.innerText = `Pressed: ${btn}`;
-      if(btn === 'A') {cursor.style.background = '#ff3b30';}
+      if(btn === 'A') {
+        cursor.style.background = '#ff3b30';
+        if(Math.abs(cursorY - targetY) < 6 && Math.abs(cursorX - targetX) < 6){
+          score = score + 1;
+          scoreBoard.innerText = `Score: ${score}`;
+          moveTarget();
+        }
+      }
       else if(btn === 'B') {cursor.style.background = '#34c759';}
       setTimeout(() => cursor.style.background = '#00d2ff', 150);
     });
 
     function moveTarget(){
-      Math.random(0.5);
-      
+      targetX = Math.random() * 80 + 10
+      targetY = Math.random() * 80 + 10
+      target.style.left = targetX + '%';
+      target.style.top = targetY + '%';
     }
+
+    moveTarget();
 
   </script>
 </body>
