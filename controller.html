@@ -65,7 +65,12 @@
 
         socket.emit('tilt', { x, y });
       });
-
+      window.addEventListener('devicemotion', (e) => {
+        const acc = e.accelerationIncludingGravity;
+        if(!acc){return;}
+        totalForce = Math.abs(acc.x) + Math.abs(acc.y) + Math.abs(acc.z);
+        if(totalForce >= 35){socket.emit('button', 'B');}
+      });
       document.getElementById('startBtn').innerText = 'Motion Active!';
     });
 
@@ -76,10 +81,14 @@
 
     document.getElementById('aBtn').addEventListener('click', () => {
       socket.emit('button', 'A');
+      // Adding haptic vibration fo button A
+      if(navigator.vibrate) {navigator.vibrate(40);}
     });
 
     document.getElementById('bBtn').addEventListener('click', () => {
       socket.emit('button', 'B');
+      // Adding haptic vibration fo button B
+      if(navigator.vibrate) {navigator.vibrate(80);}
     })
   </script>
 </body>
