@@ -1,3 +1,4 @@
+const os = require('os');
 const express = require('express');
 const https = require('https');
 const selfsigned = require('selfsigned');
@@ -15,8 +16,25 @@ const io = new Server(server);
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'screen.html')));
 app.get('/controller', (req, res) => res.sendFile(path.join(__dirname, 'controller.html')));
 
+function getLocalIP(){
+  const nets = os.networkInterfaces();
+  for(const name of Object.keys(nets)){
+    for(const net of nets[name]){
+      // Finding the real WIFI/LAN Ipv4 address (by skipping interval)
+      if(net.family === 'IPv4' && !net.internal){
+        return net.address;
+      }
+    }
+  }
+  return 'localhost';
+}
+
 io.on('connection', (socket) => {
   console.log('Device connected:', socket.id);
+
+  const controllerUrl=`https://${getLocalIP()}:3000/controller`;
+  socket.emit('serverInfo', controllerUrl);
+  console.log(getLocalIP());
 
   // Forward phone tilt data to the PC screen
   socket.on('tilt', (data) => {

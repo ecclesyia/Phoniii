@@ -21,6 +21,8 @@
 <body>
   <div id="info">
     <h2>Wii Screen Ready</h2>
+    <p id="joinUrl">Finding Wifi IP</p>
+    <img id="qrCode" width="120" height="120" />
     <p id="status">Tilt your phone to move the pointer. Press A to flash!</p>
     <p id="scoreBoard">Score: 0</p>
     <p id="ammoBoard">Ammo: 5 / 5</p>
@@ -31,6 +33,8 @@
   <script src="/socket.io/socket.io.js"></script>
   <script>
     const socket = io();
+    const joinUrl = document.getElementById('joinUrl');
+    const qrCode = document.getElementById('qrCode');
     const cursor = document.getElementById('cursor');
     const status = document.getElementById('status');
     const target = document.getElementById('target');
@@ -42,6 +46,12 @@
     let targetX = 50; let targetY = 50;
     let score = 0;
     let ammo = 5;
+
+    // for the server
+    socket.on('serverInfo', (url) => {
+      joinUrl.innerText = url;
+      qrCode.src = `https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${url}`;
+    });
 
     socket.on('updateCursor', ({ x, y }) => {
       // Clamp values between 0% and 100% of the screen
