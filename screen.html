@@ -23,6 +23,7 @@
     <h2>Wii Screen Ready</h2>
     <p id="status">Tilt your phone to move the pointer. Press A to flash!</p>
     <p id="scoreBoard">Score: 0</p>
+    <p id="ammoBoard">Ammo: 5 / 5</p>
   </div>
   <div id="target"></div>
   <div id="cursor"></div>
@@ -34,11 +35,13 @@
     const status = document.getElementById('status');
     const target = document.getElementById('target');
     const scoreBoard = document.getElementById('scoreBoard');
+    const ammoBoard = document.getElementById('ammoBoard');
 
     // making a target practice
     let cursorX = 50; let cursorY = 50;
     let targetX = 50; let targetY = 50;
     let score = 0;
+    let ammo = 5;
 
     socket.on('updateCursor', ({ x, y }) => {
       // Clamp values between 0% and 100% of the screen
@@ -53,14 +56,25 @@
     socket.on('buttonPress', (btn) => {
       status.innerText = `Pressed: ${btn}`;
       if(btn === 'A') {
-        cursor.style.background = '#ff3b30';
-        if(Math.abs(cursorY - targetY) < 6 && Math.abs(cursorX - targetX) < 6){
-          score = score + 1;
-          scoreBoard.innerText = `Score: ${score}`;
-          moveTarget();
-        }
+        if(ammo > 0){
+          ammo = ammo - 1;
+          ammoBoard.innerText = `Ammo: ${ammo} / 5`;
+          cursor.style.background = '#ff3b30';
+          if(Math.abs(cursorY - targetY) < 6 && Math.abs(cursorX - targetX) < 6){
+            score = score + 1;
+            scoreBoard.innerText = `Score: ${score}`;
+            moveTarget();
+          } 
+        } else {
+            // If there's no ammo
+            ammoBoard.innerText = 'Out of AMMO! Press B to reload!';
+            cursor.style.background = '#555';
+          }
+      } else if(btn === 'B') {
+        cursor.style.background = '#34c759';
+        ammo = 5;
+        ammoBoard.innerText = `Ammo: ${ammo} / 5`;
       }
-      else if(btn === 'B') {cursor.style.background = '#34c759';}
       setTimeout(() => cursor.style.background = '#00d2ff', 150);
     });
 
