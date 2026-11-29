@@ -38,12 +38,16 @@ io.on('connection', (socket) => {
 
   // Forward phone tilt data to the PC screen
   socket.on('tilt', (data) => {
-    socket.broadcast.emit('updateCursor', data);
+    socket.broadcast.emit('updateCursor', { id: socket.id, x: data.x, y: data.y} );
   });
 
   // Forward button presses to the PC screen
   socket.on('button', (btn) => {
-    socket.broadcast.emit('buttonPress', btn);
+    socket.broadcast.emit('buttonPress', { id: socket.id, btn: btn });
+  });
+
+  socket.on('disconnect', () => {
+    socket.broadcast.emit('playerLeft', socket.id);
   });
 });
 

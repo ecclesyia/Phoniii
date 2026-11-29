@@ -5,7 +5,7 @@
   <style>
     body { margin: 0; background: #111; color: white; font-family: sans-serif; overflow: hidden; }
     #info { position: absolute; top: 20px; left: 20px; }
-    #cursor {
+    .cursor {
       position: absolute; width: 30px; height: 30px;
       background: #00d2ff; border: 3px solid white; border-radius: 50%;
       transform: translate(-50%, -50%); top: 50%; left: 50%;
@@ -28,24 +28,38 @@
     <p id="ammoBoard">Ammo: 5 / 5</p>
   </div>
   <div id="target"></div>
-  <div id="cursor"></div>
 
   <script src="/socket.io/socket.io.js"></script>
   <script>
+    // Server status
     const socket = io();
     const joinUrl = document.getElementById('joinUrl');
     const qrCode = document.getElementById('qrCode');
-    const cursor = document.getElementById('cursor');
+
+    // Players
+    const players = {};
+    const colors = ['#00d2ff', '#ff2d55', '#34c759', '#af52de']; // P1 Blue, P2 Pink, P3 Green, P4 Purple
+
     const status = document.getElementById('status');
     const target = document.getElementById('target');
     const scoreBoard = document.getElementById('scoreBoard');
     const ammoBoard = document.getElementById('ammoBoard');
 
-    // making a target practice
-    let cursorX = 50; let cursorY = 50;
+    // generating players function
     let targetX = 50; let targetY = 50;
-    let score = 0;
-    let ammo = 5;
+    function getOrCreatedPlayer(id){
+      if(!players[id]){
+        const num = Object.keys(players).length + 1;
+        const color = colors[(num - 1) % colors.length];
+        const el = document.createElement('div');
+        el.className = 'cursor';
+        el.style.background = color;
+        document.body.appendChild(el);
+
+        players[id] = { num, x: 50, y: 50, score: 0, ammo: 5, color, el };
+      }
+      return players[id];
+    }
 
     // for the server
     socket.on('serverInfo', (url) => {
@@ -53,39 +67,48 @@
       qrCode.src = `https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${url}`;
     });
 
-    socket.on('updateCursor', ({ x, y }) => {
+    socket.on('updateCursor', ({id, x, y }) => {
       // Clamp values between 0% and 100% of the screen
+      const p = getOrCreatedPlayer(id);
       const left = Math.max(0, Math.min(100, x));
       const top = Math.max(0, Math.min(100, y));
-      cursor.style.left = left + '%';
-      cursor.style.top = top + '%';
-      cursorX = left;
-      cursorY = top;
+      p.el.style.left = left + '%';
+      p.el.style.top = top + '%';
+      p.x = left;
+      p.y = top;
     });
 
-    socket.on('buttonPress', (btn) => {
+    socket.on('buttonPress', ({id, btn}) => {
+      const p = getOrCreatedPlayer(id);
       status.innerText = `Pressed: ${btn}`;
       if(btn === 'A') {
-        if(ammo > 0){
-          ammo = ammo - 1;
-          ammoBoard.innerText = `Ammo: ${ammo} / 5`;
-          cursor.style.background = '#ff3b30';
-          if(Math.abs(cursorY - targetY) < 6 && Math.abs(cursorX - targetX) < 6){
-            score = score + 1;
-            scoreBoard.innerText = `Score: ${score}`;
+        if(p.ammo > 0){
+          p.ammo = p.ammo - 1;
+          ammoBoard.innerText = `Ammo: ${p.ammo} / 5`;
+          p.el.style.background = '#ff3b30';
+          if(Math.abs(p.y - targetY) < 6 && Math.abs(p.x - targetX) < 6){
+            p.score = p.score + 1;
+            scoreBoard.innerText = `Score: ${p.score}`;
             moveTarget();
           } 
         } else {
             // If there's no ammo
             ammoBoard.innerText = 'Out of AMMO! Press B to reload!';
-            cursor.style.background = '#555';
+            p.el.style.background = '#555';
           }
       } else if(btn === 'B') {
-        cursor.style.background = '#34c759';
-        ammo = 5;
-        ammoBoard.innerText = `Ammo: ${ammo} / 5`;
+        p.el.style.background = '#34c759';
+        p.ammo = 5;
+        ammoBoard.innerText = `Ammo: ${p.ammo} / 5`;
       }
-      setTimeout(() => cursor.style.background = '#00d2ff', 150);
+      setTimeout(() => p.el.style.background = p.color, 150);
+    });
+
+    socket.on('playerLeft', (id) => {
+      if(players[id]){
+        players[id].el.remove();
+        delete players[id];
+      }
     });
 
     function moveTarget(){
