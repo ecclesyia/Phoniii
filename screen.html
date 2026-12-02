@@ -56,7 +56,7 @@
         el.style.background = color;
         document.body.appendChild(el);
 
-        players[id] = { num, x: 50, y: 50, score: 0, ammo: 5, color, el };
+        players[id] = { num, x: 50, y: 50, score: 0, ammo: 5, color, el, held: {} };
       }
       return players[id];
     }
@@ -81,6 +81,7 @@
     socket.on('buttonPress', ({id, btn, state}) => {
       const p = getOrCreatedPlayer(id);
       status.innerText = `P${p.num}: ${btn} (${state})`;
+      p.held[btn] = (state === 'down');
       if(state === 'down'){
         if(btn === 'A') {
           if(p.ammo > 0){
@@ -123,6 +124,24 @@
     }
 
     moveTarget();
+
+    function gameLoop(){
+      const speed = 0.8;
+      for(const p of Object.values(players)){
+        if(p.held.UP) {p.y -= speed;}
+        if(p.held.DOWN) {p.y += speed;}
+        if(p.held.LEFT) {p.x -= speed;}
+        if(p.held.RIGHT) {p.x += speed;}
+        
+        p.x = Math.max(0, Math.min(100, p.x));
+        p.y = Math.max(0, Math.min(100, p.y));
+        
+        p.el.style.left = p.x + '%';
+        p.el.style.top = p.y + '%';
+      }
+      requestAnimationFrame(gameLoop);
+    }
+    gameLoop()
 
   </script>
 </body>
