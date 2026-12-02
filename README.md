@@ -4,6 +4,14 @@
 
 ---
 
+## Screenshots
+
+| PC Console Screen (`screen.html`) | Phone Controller (`controller.html`) |
+| :---: | :---: |
+| ![PC Console Screen](assets/pc-screen.png) | <img src="assets/phone-controller.jpg" alt="Phone Controller" width="240" /> |
+
+---
+
 ## Features
 
 - **Zero-Install Mobile Controller:** Scan the on-screen QR code from any phone on the same Wi-Fi network to join immediately.
