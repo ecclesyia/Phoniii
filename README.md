@@ -136,4 +136,15 @@
 
 ---
 
+## Contributing & Community
+
+Contributions, bug reports, and mini-game ideas are welcome!
+- Please read our [Code of Conduct](CODE_OF_CONDUCT.md) before participating.
+- See [CONTRIBUTING.md](CONTRIBUTING.md) for the pull request workflow and testing checklist.
+
+---
+
 ## License
+
+This alpha release is licensed under the **GNU General Public License v3.0 (GPL-3.0)** — see the [LICENSE](LICENSE) file for details.
+
