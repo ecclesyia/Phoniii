@@ -5,10 +5,49 @@ const selfsigned = require('selfsigned');
 const { Server } = require('socket.io');
 const path = require('path');
 
+function getLocalIPs() {
+  const nets = os.networkInterfaces();
+  const virtualPattern = /vEthernet|WSL|Hyper-V|VirtualBox|VMware|Docker|Loopback|Tailscale|ZeroTier|Hamachi|VPN/i;
+  const preferred = [];
+  const fallback = [];
+
+  for (const name of Object.keys(nets)) {
+    for (const net of nets[name]) {
+      if (net.family === 'IPv4' && !net.internal && !net.address.startsWith('169.254.')) {
+        if (!virtualPattern.test(name)) {
+          preferred.push(net.address);
+        } else {
+          fallback.push(net.address);
+        }
+      }
+    }
+  }
+  return [...preferred, ...fallback];
+}
+
+function getLocalIP() {
+  const ips = getLocalIPs();
+  return ips[0] || 'localhost';
+}
+
 // Generating certificate before server
 const app = express();
-const pems = selfsigned.generate([{ name: 'commonName', value: 'localhost' }], { days: 365});
-const server = https.createServer({ key: pems.private, cert: pems.cert}, app);
+const localIP = getLocalIP();
+const altNames = [
+  { type: 2, value: 'localhost' },
+  { type: 7, ip: '127.0.0.1' },
+  ...getLocalIPs().map((ip) => ({ type: 7, ip })),
+];
+const pems = selfsigned.generate(
+  [{ name: 'commonName', value: localIP }],
+  {
+    keySize: 2048,
+    days: 365,
+    algorithm: 'sha256',
+    extensions: [{ name: 'subjectAltName', altNames }],
+  }
+);
+const server = https.createServer({ key: pems.private, cert: pems.cert }, app);
 
 const io = new Server(server);
 
@@ -16,34 +55,21 @@ const io = new Server(server);
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'screen.html')));
 app.get('/controller', (req, res) => res.sendFile(path.join(__dirname, 'controller.html')));
 
-function getLocalIP(){
-  const nets = os.networkInterfaces();
-  for(const name of Object.keys(nets)){
-    for(const net of nets[name]){
-      // Finding the real WIFI/LAN Ipv4 address (by skipping interval)
-      if(net.family === 'IPv4' && !net.internal){
-        return net.address;
-      }
-    }
-  }
-  return 'localhost';
-}
-
 io.on('connection', (socket) => {
   console.log('Device connected:', socket.id);
 
-  const controllerUrl=`https://${getLocalIP()}:3000/controller`;
+  const controllerUrl = `https://${getLocalIP()}:3000/controller`;
   socket.emit('serverInfo', controllerUrl);
   console.log(getLocalIP());
 
   // Forward phone tilt data to the PC screen
   socket.on('tilt', (data) => {
-    socket.broadcast.emit('updateCursor', { id: socket.id, x: data.x, y: data.y} );
+    socket.broadcast.emit('updateCursor', { id: socket.id, x: data.x, y: data.y });
   });
 
   // Forward button presses to the PC screen
-  socket.on('button', (btn) => {
-    socket.broadcast.emit('buttonPress', { id: socket.id, btn: btn });
+  socket.on('button', (data) => {
+    socket.broadcast.emit('buttonPress', { id: socket.id, btn: data.btn, state: data.state });
   });
 
   socket.on('disconnect', () => {
@@ -51,6 +77,7 @@ io.on('connection', (socket) => {
   });
 });
 
-server.listen(3000, () => {
+server.listen(3000, '0.0.0.0', () => {
   console.log('Server running! Open https://localhost:3000 on your PC.');
+  console.log(`Phone controller URL: https://${localIP}:3000/controller`);
 });

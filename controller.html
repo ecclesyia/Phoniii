@@ -8,6 +8,8 @@
     button {
       width: 85%; padding: 25px; margin: 12px 0; font-size: 22px;
       border-radius: 15px; border: none; font-weight: bold; cursor: pointer;
+      touch-action: none;
+      user-select: none;
     }
     #startBtn { background: #34c759; color: white; }
     #aBtn { background: #007aff; color: white; height: 140px; font-size: 36px; }
@@ -30,6 +32,9 @@
     let offsetBeta = null;
     let latestAlpha = 0;
     let latestBeta = 0;
+    let smoothX = 50;
+    let smoothY = 50;
+    const smoothing = 0.25;
 
     document.getElementById('startBtn').addEventListener('click', async () => {
       // iOS 13+ requires explicit permission for motion sensors
@@ -41,7 +46,7 @@
       debug.innerText = 'Waiting for sensory event...';
 
       window.addEventListener('deviceorientation', (e) => {
-        debug.innerText = 'alpha: ${e.alpha} | beta: ${e.beta} | gamma: ${e.gamma}';
+        debug.innerText = `alpha: ${e.alpha} | beta: ${e.beta} | gamma: ${e.gamma}`;
         if (e.alpha === null || e.beta === null) return;
         latestAlpha = e.alpha;
         latestBeta = e.beta;
@@ -60,16 +65,20 @@
         let deltaY = offsetBeta - latestBeta;
 
         // Map tilt angles (-35 to +35 degrees) to 0% - 100% screen coordinates
-        const x = 50 + (deltaX * 1.5);
-        const y = 50 + (deltaY * 1.5);
+        const rawX = 50 + (deltaX * 1.5);
+        const rawY = 50 + (deltaY * 1.5);
 
-        socket.emit('tilt', { x, y });
+        // leap formula to update smoothing
+        smoothX = smoothX + (rawX - smoothX) * smoothing;
+        smoothY = smoothY + (rawY - smoothY) * smoothing;
+        
+        socket.emit('tilt', { x: smoothX, y: smoothY });
       });
       window.addEventListener('devicemotion', (e) => {
         const acc = e.accelerationIncludingGravity;
         if(!acc){return;}
-        totalForce = Math.abs(acc.x) + Math.abs(acc.y) + Math.abs(acc.z);
-        if(totalForce >= 35){socket.emit('button', 'B');}
+        const totalForce = Math.abs(acc.x) + Math.abs(acc.y) + Math.abs(acc.z);
+        if(totalForce >= 35){socket.emit('button', { btn: 'B', state: 'down'});}
       });
       document.getElementById('startBtn').innerText = 'Motion Active!';
     });
@@ -79,17 +88,22 @@
       offsetBeta = latestBeta;
     });
 
-    document.getElementById('aBtn').addEventListener('click', () => {
-      socket.emit('button', 'A');
-      // Adding haptic vibration fo button A
-      if(navigator.vibrate) {navigator.vibrate(40);}
-    });
-
-    document.getElementById('bBtn').addEventListener('click', () => {
-      socket.emit('button', 'B');
-      // Adding haptic vibration fo button B
-      if(navigator.vibrate) {navigator.vibrate(80);}
-    })
+    function bindButton(elementId, btnName, vibrateMs){
+      const el = document.getElementById(elementId);
+      el.addEventListener('pointerdown', () => {
+        socket.emit('button', {btn: btnName, state: 'down'});
+        if(navigator.vibrate){ navigator.vibrate(vibrateMs);}
+      })
+      
+      el.addEventListener('pointerup', () => {
+        socket.emit('button', {btn: btnName, state: 'up'});
+      });
+      el.addEventListener('pointercancel', () => {
+        socket.emit('button', {btn: btnName, state: 'up'});
+      });
+    }
+    bindButton('aBtn', 'A', 40);
+    bindButton('bBtn', 'B', 80);
   </script>
 </body>
 </html>

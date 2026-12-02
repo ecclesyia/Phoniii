@@ -64,7 +64,7 @@
     // for the server
     socket.on('serverInfo', (url) => {
       joinUrl.innerText = url;
-      qrCode.src = `https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${url}`;
+      qrCode.src = `https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(url)}`;
     });
 
     socket.on('updateCursor', ({id, x, y }) => {
@@ -78,30 +78,34 @@
       p.y = top;
     });
 
-    socket.on('buttonPress', ({id, btn}) => {
+    socket.on('buttonPress', ({id, btn, state}) => {
       const p = getOrCreatedPlayer(id);
-      status.innerText = `Pressed: ${btn}`;
-      if(btn === 'A') {
-        if(p.ammo > 0){
-          p.ammo = p.ammo - 1;
+      status.innerText = `P${p.num}: ${btn} (${state})`;
+      if(state === 'down'){
+        if(btn === 'A') {
+          if(p.ammo > 0){
+            p.ammo = p.ammo - 1;
+            ammoBoard.innerText = `Ammo: ${p.ammo} / 5`;
+            p.el.style.background = '#ff3b30';
+            if(Math.abs(p.y - targetY) < 6 && Math.abs(p.x - targetX) < 6){
+              p.score = p.score + 1;
+              scoreBoard.innerText = `Score: ${p.score}`;
+              moveTarget();
+            } 
+          } else {
+              // If there's no ammo
+              ammoBoard.innerText = 'Out of AMMO! Press B to reload!';
+              p.el.style.background = '#555';
+            }
+        } else if(btn === 'B') {
+          p.el.style.background = '#34c759';
+          p.ammo = 5;
           ammoBoard.innerText = `Ammo: ${p.ammo} / 5`;
-          p.el.style.background = '#ff3b30';
-          if(Math.abs(p.y - targetY) < 6 && Math.abs(p.x - targetX) < 6){
-            p.score = p.score + 1;
-            scoreBoard.innerText = `Score: ${p.score}`;
-            moveTarget();
-          } 
-        } else {
-            // If there's no ammo
-            ammoBoard.innerText = 'Out of AMMO! Press B to reload!';
-            p.el.style.background = '#555';
-          }
-      } else if(btn === 'B') {
-        p.el.style.background = '#34c759';
-        p.ammo = 5;
-        ammoBoard.innerText = `Ammo: ${p.ammo} / 5`;
+        }
       }
-      setTimeout(() => p.el.style.background = p.color, 150);
+      else if(state === 'up'){
+        p.el.style.background = p.color;
+      }
     });
 
     socket.on('playerLeft', (id) => {
