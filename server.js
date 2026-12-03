@@ -30,6 +30,26 @@ function getLocalIP() {
   return ips[0] || 'localhost';
 }
 
+function getConnectionOptions() {
+  const options = [];
+  const nets = os.networkInterfaces();
+  const virtualPattern = /vEthernet|WSL|Hyper-V|VirtualBox|VMware|Docker|Loopback|Tailscale|ZeroTier|Hamachi|VPN/i;
+  for(const name of Object.keys(nets)){
+    for(const net of nets[name]){
+      if(net.family === 'IPv4' && !net.internal && !net.address.startsWith('169.254.') && !virtualPattern.test(name)){
+        const isBluetooth = /bluetooth/i.test(name);
+
+        options.push({
+          label: isBluetooth ? 'Bluetooth' : name,
+          type: isBluetooth ? 'bluetooth' : 'wifi',
+          url: `https://${net.address}:3000/controller`
+        })
+      }
+    }
+  }
+  return options;
+}
+
 // Generating certificate before server
 const app = express();
 const localIP = getLocalIP();
@@ -60,6 +80,7 @@ io.on('connection', (socket) => {
 
   const controllerUrl = `https://${getLocalIP()}:3000/controller`;
   socket.emit('serverInfo', controllerUrl);
+  socket.emit('connectionOptions', getConnectionOptions());
   console.log(getLocalIP());
 
   // Forward phone tilt data to the PC screen
