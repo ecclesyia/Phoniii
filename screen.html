@@ -30,6 +30,7 @@
 <body>
   <div id="info">
     <h2>Wii Screen Ready</h2>
+    <h3 id="roomDisplay">Room: ----</h3>
     <div id="modeButtons"></div>
     <p id="joinUrl">Finding Wifi IP</p>
     <img id="qrCode" width="120" height="120" />
@@ -56,12 +57,26 @@
     const ammoBoard = document.getElementById('ammoBoard');
     
     const modeButtons = document.getElementById('modeButtons');
-
+    
+    const roomDisplay = document.getElementById('roomDisplay');
+    let currentRoom = '';
+    let baseUrl = '';
+    
     // Check if you have server info
     function setConnections(url){
-      joinUrl.innerText = url;
-      qrCode.src = `https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(url)}`;
+      baseUrl = url;
+      const fullUrl = currentRoom ? `${url}?room=${currentRoom}` : url;
+      joinUrl.innerText = fullUrl;
+      qrCode.src = `https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(fullUrl)}`;
     }
+
+    // Have the server to create the room
+    socket.emit('hostRoom');
+    socket.on('roomCreated', (code) => {
+      currentRoom = code;
+      roomDisplay.innerText = `Room : ${code}`;
+      if(baseUrl) setConnections(baseUrl);
+    })
 
     // generating players function
     let targetX = 50; let targetY = 50;

@@ -75,6 +75,17 @@ const io = new Server(server);
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'screen.html')));
 app.get('/controller', (req, res) => res.sendFile(path.join(__dirname, 'controller.html')));
 
+// Making a waiting room
+function generateRoomCode(){
+  const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  let code = '';
+  for(let i = 0; i < 4; i++){
+    const randomIndex = Math.floor(Math.random() * letters.length);
+    code += letters[randomIndex]; 
+  }
+  return code;
+}
+
 io.on('connection', (socket) => {
   console.log('Device connected:', socket.id);
 
@@ -83,18 +94,36 @@ io.on('connection', (socket) => {
   socket.emit('connectionOptions', getConnectionOptions());
   console.log(getLocalIP());
 
+  socket.on('hostRoom', () => {
+    const code = generateRoomCode();
+    socket.roomCode = code;
+    socket.join(code);
+    socket.emit('roomCreated', code);
+  })
+
+  // if Phone wanna join
+  socket.on('joinRoom', (code) => {
+    const cleanCode = code.trim().toUpperCase();
+    socket.roomCode = cleanCode;
+    socket.join(cleanCode);
+    socket.emit('roomJoined', cleanCode);
+  })
+
   // Forward phone tilt data to the PC screen
   socket.on('tilt', (data) => {
-    socket.broadcast.emit('updateCursor', { id: socket.id, x: data.x, y: data.y });
+    if(!socket.roomCode){return;}
+    socket.to(socket.roomCode).emit('updateCursor', { id: socket.id, x: data.x, y: data.y });
   });
 
   // Forward button presses to the PC screen
   socket.on('button', (data) => {
-    socket.broadcast.emit('buttonPress', { id: socket.id, btn: data.btn, state: data.state });
+    if(!socket.roomCode){return;}
+    socket.to(socket.roomCode).emit('buttonPress', { id: socket.id, btn: data.btn, state: data.state });
   });
 
   socket.on('disconnect', () => {
-    socket.broadcast.emit('playerLeft', socket.id);
+    if(!socket.roomCode){return;}
+    socket.to(socket.roomCode).emit('playerLeft', socket.id);
   });
 });
 

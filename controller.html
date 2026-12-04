@@ -35,6 +35,11 @@
 </head>
 <body>
   <h2>Phone Controller</h2>
+  <p id="roomStatus">Room: Not connected</p>
+  <div>
+    <input id="roomInput" placeholder="4-letter code" maxlength="4" style="padding:12px; font-size: 18px; width: 140px; text-transform:uppercase;">
+    <button id="joinBtn" style="width:auto; padding:12px 20px; font-size:18px; background: #ff9500; color:white;">Join</button>
+  </div>
   <button id="startBtn">1. Tap to Enable Motion</button>
   <div class="dpad">
     <div></div><button id="upBtn">▲</button><div></div>
@@ -49,6 +54,24 @@
   <script src="/socket.io/socket.io.js"></script>
   <script>
     const socket = io();
+    const roomStatus = document.getElementById('roomStatus');
+    const roomInput = document.getElementById('roomInput');
+    const params = new URLSearchParams(window.location.search);
+    const urlRoom = params.get('room');
+
+    if(urlRoom){
+      roomInput.value = urlRoom;
+      socket.emit('joinRoom', urlRoom);
+    }
+
+    document.getElementById('joinBtn').addEventListener('click', () =>{
+      if(roomInput.value.trim()) socket.emit('joinRoom', roomInput.value);
+    });
+
+    socket.on('roomJoined', (code) => {
+      roomStatus.innerText = `Connected to Room ${code}`;
+    })
+
     let offsetAlpha = null;
     let offsetBeta = null;
     let latestAlpha = 0;
