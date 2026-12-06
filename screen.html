@@ -164,6 +164,18 @@
       p.held[btn] = (state === 'down');
       if(state === 'down'){
         if(btn === 'A') {
+          const px = (p.x / 100) * window.innerWidth;
+          const py = (p.y / 100) * window.innerHeight;
+          const hitEl = document.elementFromPoint(px, py);
+          if(currentScreen === 'lobby'){
+            if(hitEl)hitEl.click();
+            return;
+          }else if(currentScreen === 'target'){
+            if(hitEl === menuBtn) {
+              switchScreen('lobby');
+              return;
+            }
+          }
           if(p.ammo > 0){
             p.ammo = p.ammo - 1;
             ammoBoard.innerText = `Ammo: ${p.ammo} / 5`;
