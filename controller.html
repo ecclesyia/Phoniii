@@ -64,6 +64,17 @@
       socket.emit('joinRoom', urlRoom);
     }
 
+    // Fixing the multiplayer bug
+    socket.on('connect', () => {
+      const code = roomInput.value.trim() || urlRoom;
+      if(code)socket.emit('joinRoom', code);
+    });
+
+    // debugging the phone's connection
+    socket.on('connet_error', (err) => {
+      roomStatus.innerText = `Socket Error: ${err.message}`;
+    });
+
     document.getElementById('joinBtn').addEventListener('click', () =>{
       if(roomInput.value.trim()) socket.emit('joinRoom', roomInput.value);
     });

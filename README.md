@@ -99,14 +99,14 @@
 - [x] **Pointer Smoothing (Lerp / Low-Pass Filter):** Smooth cursor movement without raw sensor jitter
 - [x] **Hold vs. Release Buttons (`pointerdown` / `pointerup`):** True hold/release state tracking
 - [x] **Virtual Wii D-Pad:** 4-way movement controls running in a 60 FPS game loop
-- [ ] **Bluetooth Connection Mode (Offline / Zero-Wi-Fi Play):**
-  - [ ] **Bluetooth PAN (Personal Area Network):** Detect Windows Bluetooth network adapter IP alongside Wi-Fi and add a live Wi-Fi / Bluetooth QR switcher
-  - [ ] **Web Bluetooth API (`navigator.bluetooth`):** Direct BLE GATT controller support on the PC screen
+- [x] **Bluetooth Connection Mode (Offline / Zero-Wi-Fi Play):**
+  - [x] **Bluetooth PAN (Personal Area Network):** Detect Windows Bluetooth network adapter IP alongside Wi-Fi and add a live Wi-Fi / Bluetooth QR switcher
+  - [x] **Web Bluetooth API (`navigator.bluetooth`):** Direct BLE GATT controller support on the PC screen
 
 ### Phase 3: Console Lobby & Room System
-- [ ] 4-letter Room Codes using Socket.io Rooms
-- [ ] Wii/Switch-style Home Menu lobby with player nicknames & game selection
-- [ ] Dynamic phone controller layouts per game genre (Shooter, Racing Wheel, Paddle)
+- [x] 4-letter Room Codes using Socket.io Rooms
+- [] Wii/Switch-style Home Menu lobby with player nicknames & game selection
+- [] Dynamic phone controller layouts per game genre (Shooter, Racing Wheel, Paddle)
 
 ### Phase 4: Mini-Game Pack
 - [ ] Expanded Target Shootout (timer, moving targets, P1 vs. P2 scoreboard)
