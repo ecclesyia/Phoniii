@@ -41,6 +41,11 @@
     <button id="joinBtn" style="width:auto; padding:12px 20px; font-size:18px; background: #ff9500; color:white;">Join</button>
   </div>
   <button id="startBtn">1. Tap to Enable Motion</button>
+  <div id="emfPanel" style="display: none; background: #111; border:3px solid #333; border-radius: 16px; padding:18px; margin:15px auto; width:85%;">
+    <h3>EMF Ghost Radar</h3>
+    <div id="emfLevel" style="font-size:32px; font-weight:bold;color:#34c759;">Level1</div>
+    <p style="font-size:14px; color:#aaa;">Sweep the dark screen! Press A at level 5 to catch the ghost!</p>
+  </div>
   <div class="dpad">
     <div></div><button id="upBtn">▲</button><div></div>
     <button id="leftBtn">◀</button><div></div><button id="rightBtn">▶</button>
@@ -59,6 +64,32 @@
     const params = new URLSearchParams(window.location.search);
     const urlRoom = params.get('room');
 
+    const emfPanel = document.getElementById('emfPanel');
+    const emfLevel = document.getElementById('emfLevel');
+
+    socket.on('layoutChange', (layout) => {
+      if(layout === 'radar'){
+        emfPanel.style.display = 'block';
+      } else {
+        emfPanel.style.display = 'none';
+      }
+    });
+
+    socket.on('emfSignal', ({ level }) => {
+      emfLevel.innerText = `Level ${level}`;
+      if(level >= 5){
+        emfLevel.style.color = '#ff3b30';
+      }else if (level >= 3){
+        emfLevel.style.color = '#ffcc00';
+      }else{
+        emfLevel.style.color = '#34c759';
+      }
+
+      if(level === 5 && navigator.vibrate){
+        navigator.vibrate(100);
+      }
+    })
+
     if(urlRoom){
       roomInput.value = urlRoom;
       socket.emit('joinRoom', urlRoom);
@@ -71,7 +102,7 @@
     });
 
     // debugging the phone's connection
-    socket.on('connet_error', (err) => {
+    socket.on('connect_error', (err) => {
       roomStatus.innerText = `Socket Error: ${err.message}`;
     });
 

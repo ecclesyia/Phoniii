@@ -121,6 +121,17 @@ io.on('connection', (socket) => {
     socket.to(socket.roomCode).emit('buttonPress', { id: socket.id, btn: data.btn, state: data.state });
   });
 
+  // reverse relays
+  socket.on('setLayout', (layout) => {
+    if(!socket.roomCode) return;
+    socket.to(socket.roomCode).emit('layoutChange', layout);
+  });
+
+  socket.on('emfUpdate', (data) => {
+    if(!socket.roomCode) return;
+    socket.to(socket.roomCode).emit('emfSignal', data);
+  });
+
   socket.on('disconnect', () => {
     if(!socket.roomCode){return;}
     socket.to(socket.roomCode).emit('playerLeft', socket.id);
