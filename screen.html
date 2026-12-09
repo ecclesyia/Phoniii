@@ -59,7 +59,7 @@
     <p>Point your phone at a game and press <b>A</b> to start!</p>
     <div class="channels">
       <div class="channel" id="targetChannel">Target Practice!</div>
-      <div class="channel" id="GhostRadar">Ghost Radar</div>
+      <div class="channel" id="radarChannel">Ghost Radar</div>
     </div>
   </div>
   <div id="target"></div>
@@ -88,8 +88,18 @@
     
     const lobby = document.getElementById('lobby');
     const menuBtn = document.getElementById('menuBtn');
-    const targetChannel = document.getElementById('targetChannel')
+    const targetChannel = document.getElementById('targetChannel');
     let currentScreen = 'lobby';
+
+    const radarChannel = document.getElementById('radarChannel');
+    let ghostX = 50; let ghostY = 50;
+    
+    radarChannel.addEventListener('click', () => switchScreen('radar'));
+
+    function moveGhost(){
+      ghostX = Math.random() * 80 + 10;
+      ghostY = Math.random() * 80 + 10;
+    }
 
     // Switch screen
     function switchScreen(name){
@@ -98,13 +108,19 @@
         lobby.style.display = 'block';
         target.style.display = 'none';
         menuBtn.style.display = 'none';
-
       }else if(name === 'target'){
         lobby.style.display = 'none';
         target.style.display = 'block';
         menuBtn.style.display = 'inline-block';
         moveTarget();
+      }else if(name === 'radar'){
+        lobby.style.display = 'none';
+        target.style.display = 'none';
+        menuBtn.style.display = 'inline-block';
+        status.innerText = 'find the invisible ghost with your phome EMF Radar!';
+        moveGhost();
       }
+      socket.emit('setLayout', name);
     }
 
     targetChannel.addEventListener('click', () => switchScreen('target'));
@@ -156,6 +172,15 @@
       p.el.style.top = top + '%';
       p.x = left;
       p.y = top;
+      if(currentScreen === 'radar'){
+        const dist = Math.hypot(p.x - ghostX, p.y - ghostY);
+        let level = 1;
+        if(dist < 8){level = 5;}
+        else if(dist < 18){level = 4;}
+        else if(dist < 30){level = 3;}
+        else if(dist < 45){level = 2;}
+        socket.emit('emfUpdate', { level });
+      }
     });
 
     socket.on('buttonPress', ({id, btn, state}) => {
@@ -175,6 +200,18 @@
               switchScreen('lobby');
               return;
             }
+          }else if(currentScreen === 'radar'){
+            if(hitEl === menuBtn){
+              switchScreen('lobby');
+              return;
+            }
+            if(Math.hypot(p.x - ghostX, p.y - ghostY) < 8){
+              p.score = p.score + 1;
+              scoreBoard.innerText = `Score: ${p.score}`;
+              status.innerText = 'GHOST Caught!';
+              moveGhost();
+            }
+            return;
           }
           if(p.ammo > 0){
             p.ammo = p.ammo - 1;
