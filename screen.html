@@ -53,6 +53,7 @@
     <p id="status">Tilt your phone to move the pointer. Press A to flash!</p>
     <p id="scoreBoard">Score: 0</p>
     <p id="ammoBoard">Ammo: 5 / 5</p>
+    <p id="timerDisplay" style="font-size:20px; font-weight: bold; color:#ffcc00">Time: --</p>
   </div>
   <div id="lobby">
     <h1>Phoniii Menu</h1>
@@ -86,6 +87,9 @@
     let currentRoom = '';
     let baseUrl = '';
     
+    const timerDisplay = document.getElementById('timerDisplay');
+    let timeLeft = 30; let timerId = null;
+
     const lobby = document.getElementById('lobby');
     const menuBtn = document.getElementById('menuBtn');
     const targetChannel = document.getElementById('targetChannel');
@@ -101,6 +105,44 @@
       ghostY = Math.random() * 80 + 10;
     }
 
+    function updateLeaderboard(){
+      const list = Object.values(players)
+        .sort((a,b) => b.score - a.score)
+        .map((p) => `P${p.num}: ${p.score}`);
+      scoreBoard.innerText = list.length ? list.join(' | ') : 'score: 0';
+    }
+
+    function startTimer(){
+      // stop the old clock
+      if(timerId) clearInterval(timerId);
+      // Resetting back the match again (subaru lol)
+      timeLeft = 30; timerDisplay.innerText = 'Time: 30s';
+      for(const p of Object.values(players)){
+        p.score = 0;
+        
+      }
+      updateLeaderboard();
+
+      // keep decresing the alarm clock for ever 1 second
+      timerId = setInterval(() => {
+        timeLeft--;
+        timerDisplay.innerText = `Time: ${timeLeft}`;
+
+        // Check whether the match is finally ended or no
+        if(timeLeft <= 0){
+          clearInterval(timerId);
+          target.style.display = 'none';
+
+          const sorted = Object.values(players).sort((a, b) => b.score - a.score);
+          if(sorted[0]){
+            status.innerText = `Time is UP! Winner: P${sorted[0].num} (${sorted[0].score} pts!)`;
+          }else{
+            status.innerText = "Time's UP!";
+          }
+        }
+      }, 1000);
+    }
+
     // Switch screen
     function switchScreen(name){
       currentScreen = name;
@@ -108,11 +150,14 @@
         lobby.style.display = 'block';
         target.style.display = 'none';
         menuBtn.style.display = 'none';
+        if(timerId) clearInterval(timerId);
+        timerDisplay.innerText = 'Time: --';
       }else if(name === 'target'){
         lobby.style.display = 'none';
         target.style.display = 'block';
         menuBtn.style.display = 'inline-block';
         moveTarget();
+        startTimer();
       }else if(name === 'radar'){
         lobby.style.display = 'none';
         target.style.display = 'none';
@@ -213,13 +258,16 @@
             }
             return;
           }
+
+          if(timeLeft <=0)return;
+          
           if(p.ammo > 0){
             p.ammo = p.ammo - 1;
             ammoBoard.innerText = `Ammo: ${p.ammo} / 5`;
             p.el.style.background = '#ff3b30';
             if(Math.abs(p.y - targetY) < 6 && Math.abs(p.x - targetX) < 6){
               p.score = p.score + 1;
-              scoreBoard.innerText = `Score: ${p.score}`;
+              updateLeaderboard()
               moveTarget();
             } 
           } else {
