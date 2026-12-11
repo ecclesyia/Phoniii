@@ -189,6 +189,7 @@
 
     // generating players function
     let targetX = 50; let targetY = 50;
+    let targetVX = 0.35; let targetVY = 0.25; // velocity of player
     function getOrCreatedPlayer(id){
       if(!players[id]){
         const num = Object.keys(players).length + 1;
@@ -331,8 +332,15 @@
         p.el.style.left = p.x + '%';
         p.el.style.top = p.y + '%';
       }
+      if(currentScreen === 'target' && timeLeft > 0){
+          targetX += targetVX; targetY += targetVY;
+          if(targetX <= 10 || targetX >= 90){targetVX *= -1;}
+          if(targetY <= 10 || targetY >= 90){targetVY *= -1;}
+          target.style.left = targetX + '%'; target.style.top = targetY + '%';
+        }
       requestAnimationFrame(gameLoop);
     }
+    
     gameLoop()
 
   </script>
