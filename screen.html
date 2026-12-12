@@ -18,6 +18,17 @@
       transform: translate(-50%, -50%);
       display: none;
     }
+    #pongArena{display: none;}
+    .paddle{
+      position: absolute; width: 18px; height: 120px; border-radius: 10px;
+      transform: translate(-50%, -50%); top: 50%;
+    }
+    #paddle1{left:6%; background: #00d2ff;}
+    #paddle2{left:94%; background: #ff2d55;}
+    #ball{
+      position: absolute; width: 24px; height: 24px; border-radius: 50%;
+      background: white; transform: translate(-50%, -50%); top: 50%; left: 50%;
+    }
     #modeButtons button {
       margin: 4px 6px 8px 0;
       padding: 6px 12px;
@@ -61,9 +72,15 @@
     <div class="channels">
       <div class="channel" id="targetChannel">Target Practice!</div>
       <div class="channel" id="radarChannel">Ghost Radar</div>
+      <div class ="channel" id="pongChannel">Pong Duel</div>
     </div>
   </div>
   <div id="target"></div>
+  <div id="pongArena">
+    <div class="paddle" id="paddle1"></div>
+    <div class="paddle" id="paddle2"></div>
+    <div id="ball"></div>
+  </div>
 
   <script src="/socket.io/socket.io.js"></script>
   <script>
@@ -99,6 +116,16 @@
     let ghostX = 50; let ghostY = 50;
     
     radarChannel.addEventListener('click', () => switchScreen('radar'));
+
+    const pongChannel = document.getElementById('pongChannel');
+    const pongArena = document.getElementById('pongArena');
+    const paddle1 = document.getElementById('paddle1');
+    const paddle2 = document.getElementById('paddle2');
+    const ball = document.getElementById('ball');
+    let ballX = 50; let ballY = 50; let BallVX = 0.6; let ballVY = 0.4;
+    let P1Y = 50, P2Y = 50, p1Pts = 0, p2Pts = 0;
+
+    pongChannel.addEventListener('click', () => switchScreen('pong'));
 
     function moveGhost(){
       ghostX = Math.random() * 80 + 10;
@@ -150,20 +177,30 @@
         lobby.style.display = 'block';
         target.style.display = 'none';
         menuBtn.style.display = 'none';
+        pongArena.style.display = 'none';
         if(timerId) clearInterval(timerId);
         timerDisplay.innerText = 'Time: --';
       }else if(name === 'target'){
         lobby.style.display = 'none';
         target.style.display = 'block';
         menuBtn.style.display = 'inline-block';
+        pongArena.style.display = 'none';
         moveTarget();
         startTimer();
       }else if(name === 'radar'){
         lobby.style.display = 'none';
         target.style.display = 'none';
         menuBtn.style.display = 'inline-block';
+        pongArena.style.display = 'none';
         status.innerText = 'find the invisible ghost with your phome EMF Radar!';
         moveGhost();
+      }else if(name === 'pong'){
+        lobby.style.display = 'block';
+        target.style.dsiplay = 'block';
+        menuBtn.style.display = 'inline-block';
+        ballX = 50; BallY = 50; p1Pts = 0; p2Pts = 0;
+        scoreBoard.innerText = 'P1: 0 | P2/CPU: 0';
+        status.innerText = 'tilt Phone or D-pad UP/Down to move the paddle!';
       }
       socket.emit('setLayout', name);
     }
@@ -257,6 +294,9 @@
               status.innerText = 'GHOST Caught!';
               moveGhost();
             }
+            return;
+          }else if(currentScreen === 'pong'){
+            if(hitEl === menuBtn)switchScreen('lobby');
             return;
           }
 
