@@ -122,8 +122,8 @@
     const paddle1 = document.getElementById('paddle1');
     const paddle2 = document.getElementById('paddle2');
     const ball = document.getElementById('ball');
-    let ballX = 50; let ballY = 50; let BallVX = 0.6; let ballVY = 0.4;
-    let P1Y = 50, P2Y = 50, p1Pts = 0, p2Pts = 0;
+    let ballX = 50; let ballY = 50; let ballVX = 0.6; let ballVY = 0.4;
+    let p1Y = 50, p2Y = 50, p1Pts = 0, p2Pts = 0;
 
     pongChannel.addEventListener('click', () => switchScreen('pong'));
 
@@ -195,10 +195,11 @@
         status.innerText = 'find the invisible ghost with your phome EMF Radar!';
         moveGhost();
       }else if(name === 'pong'){
-        lobby.style.display = 'block';
-        target.style.dsiplay = 'block';
+        lobby.style.display = 'none';
+        target.style.display = 'none';
+        pongArena.style.display = 'block';
         menuBtn.style.display = 'inline-block';
-        ballX = 50; BallY = 50; p1Pts = 0; p2Pts = 0;
+        ballX = 50; ballY = 50; p1Pts = 0; p2Pts = 0;
         scoreBoard.innerText = 'P1: 0 | P2/CPU: 0';
         status.innerText = 'tilt Phone or D-pad UP/Down to move the paddle!';
       }
