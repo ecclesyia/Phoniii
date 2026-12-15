@@ -379,6 +379,31 @@
           if(targetY <= 10 || targetY >= 90){targetVY *= -1;}
           target.style.left = targetX + '%'; target.style.top = targetY + '%';
         }
+        if(currentScreen === 'pong'){
+          const list = Object.values(players);
+          if(list[0]){p1Y = list[0].y;}
+          if(list[1]){p2Y = list[1].y;}
+          else{
+            p2Y += (ballY - p2Y) * 0.08;
+          }
+          paddle1.style.top = p1Y + '%';
+          paddle2.style.top = p2Y + '%';
+
+          ballX += ballVX; ballY += ballVY;
+          if(ballY <= 5 || ballY >= 95){ballVY *= -1;}
+          if(ballX <= 8 && Math.abs(ballY - p1Y) < 12){ballVX = Math.abs(ballVX);}
+          if(ballX >= 92 && Math.abs(ballY - p2Y) < 12){ballVX = -Math.abs(ballVX);}
+
+          if(ballX < 0){
+            p2Pts++; ballX = 50; ballY = 50; ballVX = 0.6;
+            scoreBoard.innerText = `P1:${p1Pts} | P2/CPU:${p2Pts}`;
+          }else if(ballX > 100){
+            p1Pts++; ballX = 50; ballY = 50; ballVX = -0.6;
+            scoreBoard.innerText = `P1:${p1Pts} | P2/CPU:${p2Pts}`;
+          }
+          ball.style.left = ballX + '%';
+          ball.style.top = ballY + '%';
+        }
       requestAnimationFrame(gameLoop);
     }
     
