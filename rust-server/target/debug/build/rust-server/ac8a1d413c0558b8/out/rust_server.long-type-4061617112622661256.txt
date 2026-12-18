@@ -1,0 +1,1 @@
+fn(usize) -> (tokio::sync::broadcast::Sender<String>, tokio::sync::broadcast::Receiver<String>) {tokio::sync::broadcast::channel::<String>}
