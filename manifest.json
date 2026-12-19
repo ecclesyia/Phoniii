@@ -1,0 +1,9 @@
+{
+    "name": "Phoniii Controller",
+    "short_name": "Phoniii",
+    "start_url": "/controller",
+    "display": "standalone",
+    "background_color": "#222222",
+    "theme_color": "#007aff",
+    "orientation": "portrait"
+}

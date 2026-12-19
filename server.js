@@ -75,6 +75,8 @@ const io = new Server(server);
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'screen.html')));
 app.get('/controller', (req, res) => res.sendFile(path.join(__dirname, 'controller.html')));
 
+app.get('/manifest.json', (req, res) => res.sendFile(path.join(__dirname, 'manifest.json')));
+
 // Making a waiting room
 function generateRoomCode(){
   const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
