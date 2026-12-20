@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://cgxad8y58nbw"]
+
+[ext_resource type="Script" uid="uid://bx25yskw1r4ud" path="res://phoniii_cube.gd" id="1_a202f"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_noarx"]
+
+[node name="Node3D" type="Node3D" unique_id=41277552]
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=416161711]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5)
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=136196663]
+transform = Transform3D(1, 0, 0, 0, 0.70710677, 0.70710677, 0, -0.70710677, 0.70710677, 0, 0, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=370533234]
+mesh = SubResource("BoxMesh_noarx")
+script = ExtResource("1_a202f")
