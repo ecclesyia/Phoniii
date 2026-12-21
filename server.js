@@ -88,6 +88,16 @@ function generateRoomCode(){
   return code;
 }
 
+let rustWs = null;
+function connectRustBridge(){
+  rustWs = new WebSocket('ws://127.0.0.1:3001/ws');
+  rustWs.onopen = () => console.log('Connected to Rust WebSocket');
+  rustWs.onerror = () => {}; // Rust isn't responding
+  rustWs.onclose = () => setTimeout(connectRustBridge, 3000); // retry every 3s
+}
+
+connectRustBridge();
+
 io.on('connection', (socket) => {
   console.log('Device connected:', socket.id);
 
@@ -113,12 +123,14 @@ io.on('connection', (socket) => {
 
   // Forward phone tilt data to the PC screen
   socket.on('tilt', (data) => {
+    if(rustWs && rustWs.readyState === WebSocket.OPEN){rustWs.send(JSON.stringify({type: 'tilt', x:data.x, y:data.y}));}
     if(!socket.roomCode){return;}
     socket.to(socket.roomCode).emit('updateCursor', { id: socket.id, x: data.x, y: data.y });
   });
 
   // Forward button presses to the PC screen
   socket.on('button', (data) => {
+    if(rustWs && rustWs.readyState === WebSocket.OPEN){rustWs.send(JSON.stringify({type: 'button', btn:data.btn, state:data.state}));}
     if(!socket.roomCode){return;}
     socket.to(socket.roomCode).emit('buttonPress', { id: socket.id, btn: data.btn, state: data.state });
   });
